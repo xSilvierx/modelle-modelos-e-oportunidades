@@ -23,9 +23,9 @@ Projeto acadêmico inspirado na organização didática do material da disciplin
 
 Pré-requisito: Docker Desktop instalado e iniciado.
 
-1. Extraia o ZIP.
+1. Baixe ou clone o repositório e abra a pasta raiz, que contém `docker-compose.yml`.
 2. Abra o **Docker Desktop** e aguarde aparecer que o Docker está em execução.
-3. No VS Code, use **Arquivo → Abrir Pasta** e selecione a pasta `MODELLE` (a pasta que contém `docker-compose.yml`).
+3. (Opcional) Copie `.env.example` para `.env` para ajustar portas e credenciais locais. O arquivo `.env` não deve ser enviado ao GitHub.
 4. Abra **Terminal → Novo Terminal**. No Windows, o terminal PowerShell funciona normalmente.
 5. Execute:
 
@@ -104,25 +104,31 @@ FROM oportunidades o JOIN marcas b ON b.id = o.marca_id;
 
 O banco é exposto na porta **3307** do computador para evitar conflito com instalações locais do MySQL que normalmente usam a 3306. O container da aplicação acessa o banco pela rede Docker na porta interna 3306.
 
-## Estrutura
+## Estrutura dos arquivos
 
 ```text
-MODELLE/
+Cadastro-de-Modelos/
 ├── docker-compose.yml
 ├── .dockerignore
 ├── .env.example
+├── .gitignore
 ├── README.md
+├── MODELLE_README.md
 ├── backend/
 │   ├── Dockerfile
 │   ├── database/schema.sql
 │   └── public/
 │       ├── index.php       # API HTTP/JSON + sessão
 │       └── .htaccess
-└── frontend/
-    ├── index.html
-    ├── style.css
-    └── app.js
+├── frontend/
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
+└── scripts/
+    └── smoke-test.sh
 ```
+
+O GitHub mostra estes arquivos na raiz do repositório, mantendo frontend, backend, banco de dados e scripts em pastas próprias.
 
 ## Rotas principais da API
 
