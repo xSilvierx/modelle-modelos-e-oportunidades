@@ -1,166 +1,699 @@
-# MODÉLLE — Plataforma acadêmica de modelos e oportunidades
+MODÉLLE — Plataforma de Modelos e Oportunidades
 
-**Aluna:** Jeanny Ferreira de Andrade  
-**Matrícula:** 20241043011  
-**Disciplina:** Programação Web
+Por: Thainá Silva Pereira
+Matrícula: 20251243021
 
-Projeto acadêmico inspirado na organização didática do material da disciplina: frontend separado da API, comunicação HTTP/JSON e responsabilidades divididas entre interface, regras de negócio e persistência. A solução foi adaptada para MySQL e para o domínio de modelos e marcas. Não é uma cópia do cadastro de pessoas/CPF.
+Plataforma web para conectar modelos profissionais e marcas/empresas, permitindo a criação de perfis, divulgação de oportunidades de trabalho e gerenciamento de candidaturas.
 
-## O que está implementado
+O projeto tem finalidade educacional e demonstra a integração entre HTML, CSS, JavaScript, PHP, MySQL e Docker, sem utilização de frameworks de frontend ou backend.
 
-- Cadastro e login com sessão PHP e senha armazenada usando `password_hash`.
-- Dois tipos de conta pública: **modelo** e **marca/empresa**; perfil **admin** para administração.
-- Cadastro de modelo sem CPF, com nome, e-mail, cidade, idade, altura, experiência, categoria e apresentação.
-- Cadastro de marca/empresa.
-- Busca pública de modelos por nome, cidade e categoria; resultados são consultados no MySQL.
-- Painel do modelo para conferir o próprio perfil salvo.
-- Publicação de oportunidades por marcas e listagem pública.
-- Candidatura de modelos a oportunidades, com prevenção de candidatura duplicada.
-- Painel administrativo com contagem dos registros.
-- MySQL 8.4 em container e volume persistente.
+1. Visão geral
 
-## Executar com Docker
+O MODÉLLE possui três tipos de usuários:
 
-Pré-requisito: Docker Desktop instalado e iniciado.
+Modelo: cria seu perfil profissional, disponibiliza informações para busca e candidata-se às oportunidades.
+Marca/Empresa: cria uma conta empresarial, publica oportunidades e acompanha as candidaturas recebidas.
+Administrador: acompanha os indicadores da plataforma e possui permissões administrativas.
+Funcionalidades
+Cadastro e login de modelos.
+Cadastro e login de marcas.
+Autenticação por sessão PHP.
+Senhas armazenadas com password_hash().
+Listagem pública de modelos.
+Pesquisa por nome, cidade e categoria.
+Filtros por experiência e altura na API.
+Painel individual de usuários.
+Publicação de oportunidades por marcas.
+Candidaturas de modelos às oportunidades.
+Consulta de candidaturas.
+Painel administrativo com indicadores.
+Persistência de informações no MySQL.
+Armazenamento de uploads em volume Docker.
+2. Tecnologias utilizadas
+Camada	Tecnologia
+Frontend	HTML5
+Estilização	CSS3
+Interatividade	JavaScript puro
+Backend	PHP 8.3
+Servidor web	Apache
+Banco de dados	MySQL 8.4
+Comunicação	HTTP e JSON
+Conexão com banco	PDO
+Containerização	Docker Compose
+Persistência	Volumes Docker
 
-1. Baixe ou clone o repositório e abra a pasta raiz, que contém `docker-compose.yml`.
-2. Abra o **Docker Desktop** e aguarde aparecer que o Docker está em execução.
-3. (Opcional) Copie `.env.example` para `.env` para ajustar portas e credenciais locais. O arquivo `.env` não deve ser enviado ao GitHub.
-4. Abra **Terminal → Novo Terminal**. No Windows, o terminal PowerShell funciona normalmente.
-5. Execute:
+Não são utilizados Laravel, Symfony, React, Vue, jQuery, Bootstrap, Composer ou npm.
 
-```bash
-docker compose up --build -d
-```
+3. Arquitetura da aplicação
 
-6. Abra <http://localhost:8080>.
-7. Para encerrar sem apagar os dados:
+O projeto utiliza frontend e backend separados logicamente, mas hospedados no mesmo container Apache.
 
-```bash
+text
+                  NAVEGADOR
+                      |
+                      |
+              http://localhost:8080
+                      |
+             +-------------------+
+             |      Apache       |
+             |                   |
+             |   index.html      |
+             |   style.css       |
+             |   app.js          |
+             |                   |
+             |   index.php       |
+             |   API PHP         |
+             +-------------------+
+                      |
+                  PDO / SQL
+                      |
+             +-------------------+
+             |      MySQL        |
+             |     8.4           |
+             +-------------------+
+                      |
+                mysql_data
+
+
+O frontend realiza requisições HTTP utilizando fetch().
+
+O backend recebe as requisições, verifica os dados, executa as operações no banco e devolve respostas JSON.
+
+Comunicação
+
+Exemplo de cadastro:
+
+text
+Navegador
+   |
+   | POST /api/register
+   | Content-Type: application/json
+   |
+   v
+index.php
+   |
+   v
+Validação dos dados
+   |
+   v
+PDO
+   |
+   v
+MySQL
+   |
+   v
+Resposta JSON
+   |
+   v
+Navegador
+
+4. Docker e portas
+
+O projeto utiliza dois serviços:
+
+Serviço	Imagem	Porta
+app	PHP 8.3 + Apache	8080
+db	MySQL 8.4	3307
+
+O acesso à aplicação é realizado por:
+
+http://localhost:8080
+
+O banco pode ser acessado externamente pela porta 3307, quando necessário.
+
+Dentro da rede Docker, o backend acessa o banco pelo hostname db, na porta interna 3306.
+
+Configuração do Docker Compose
+
+O arquivo docker-compose.yml define:
+
+Banco MySQL.
+Criação automática do banco modelle.
+Usuário e senha do banco por variáveis de ambiente.
+Volume persistente mysql_data.
+Volume persistente uploads.
+Healthcheck do banco.
+Inicialização do aplicativo após o banco ficar saudável.
+Inicialização
+
+Na raiz do projeto:
+
+bash
+docker compose up --build
+
+
+Para verificar os containers:
+
+bash
+docker compose ps
+
+
+Para acompanhar os logs:
+
+bash
+docker compose logs -f app
+
+bash
+docker compose logs -f db
+
+
+Para parar:
+
+bash
 docker compose down
-```
 
-Para apagar também o banco de dados e recomeçar do zero:
 
-```bash
+Para apagar também os dados persistidos:
+
+bash
 docker compose down -v
-docker compose up --build -d
-```
 
-O primeiro início pode demorar um pouco enquanto as imagens são baixadas e o MySQL inicializa.
 
-Se o comando `docker` não for reconhecido, abra/inicie o Docker Desktop, aguarde a inicialização e abra um novo terminal. Se a porta 8080 já estiver ocupada, altere o lado esquerdo de `8080:80` em `docker-compose.yml`; se a porta 3307 estiver ocupada, altere o lado esquerdo de `3307:3306`.
+Atenção: o último comando remove os volumes do Docker e apaga os dados armazenados neles.
 
-## Acesso administrativo de demonstração
+5. Estrutura dos arquivos
 
-- E-mail: `admin@modelle.test`
-- Senha: `Admin@123`
+Estrutura identificada a partir dos arquivos apresentados:
 
-Use esse acesso apenas para a apresentação local. Altere a senha antes de qualquer implantação pública.
-
-## Como demonstrar cadastro e busca (fluxo solicitado)
-
-1. Na página inicial, clique em **Quero me cadastrar**.
-2. Escolha **Modelo** e preencha o formulário (idade mínima 16 anos; não há campo de CPF).
-3. Ao finalizar, o sistema informa que o cadastro foi salvo e abre o painel da conta.
-4. No painel, confira o perfil. Ele também está publicado na busca pública.
-5. Feche o painel, vá até **Encontre seu próximo talento**, pesquise pelo nome ou cidade e confirme que o cadastro aparece nos resultados.
-6. Para conferir os dados diretamente no banco, use o MySQL Workbench conforme as instruções abaixo.
-
-## MySQL Workbench
-
-Com o Docker em execução, crie uma conexão no Workbench:
-
-- Connection Name: `MODÉLLE Docker`
-- Hostname: `127.0.0.1`
-- Port: `3307`
-- Username: `root`
-- Password: `root_dev`
-
-Selecione o schema `modelle`. Para conferir os modelos cadastrados:
-
-```sql
-USE modelle;
-SELECT u.id, u.nome, u.email, m.cidade, m.idade, m.altura,
-       m.experiencia, m.categoria, m.criado_em
-FROM usuarios u
-JOIN modelos m ON m.usuario_id = u.id
-ORDER BY m.id DESC;
-```
-
-Para conferir as empresas:
-
-```sql
-SELECT u.nome, u.email, b.empresa, b.site
-FROM usuarios u JOIN marcas b ON b.usuario_id = u.id;
-```
-
-Para conferir as oportunidades:
-
-```sql
-SELECT o.id, o.titulo, o.cidade, o.status, b.empresa
-FROM oportunidades o JOIN marcas b ON b.id = o.marca_id;
-```
-
-O banco é exposto na porta **3307** do computador para evitar conflito com instalações locais do MySQL que normalmente usam a 3306. O container da aplicação acessa o banco pela rede Docker na porta interna 3306.
-
-## Estrutura dos arquivos
-
-```text
+text
 Cadastro-de-Modelos/
+│
 ├── docker-compose.yml
-├── .dockerignore
-├── .env.example
-├── .gitignore
-├── README.md
-├── MODELLE_README.md
+│
 ├── backend/
 │   ├── Dockerfile
-│   ├── database/schema.sql
+│   ├── database/
+│   │   └── schema.sql
 │   └── public/
-│       ├── index.php       # API HTTP/JSON + sessão
+│       ├── index.php
 │       └── .htaccess
+│
 ├── frontend/
 │   ├── index.html
-│   ├── style.css
-│   └── app.js
-└── scripts/
-    └── smoke-test.sh
-```
+│   ├── app.js
+│   └── style.css
+│
+└── ERROS.md
 
-O GitHub mostra estes arquivos na raiz do repositório, mantendo frontend, backend, banco de dados e scripts em pastas próprias.
 
-## Rotas principais da API
+Observação: essa é a estrutura funcional conhecida, não necessariamente a listagem completa de todos os arquivos existentes.
 
-| Método | Rota | Finalidade |
-|---|---|---|
-| GET | `/health` | Saúde da aplicação |
-| POST | `/api/register` | Cadastro de modelo ou marca |
-| POST | `/api/login` | Login |
-| POST | `/api/logout` | Encerrar sessão |
-| GET | `/api/me` | Usuário autenticado |
-| GET | `/api/models` | Busca/listagem pública de modelos |
-| GET | `/api/models/mine` | Perfil do modelo autenticado |
-| GET | `/api/opportunities` | Oportunidades abertas |
-| POST | `/api/opportunities` | Publicar oportunidade (marca) |
-| POST | `/api/opportunities/{id}/apply` | Candidatar-se (modelo) |
-| GET | `/api/applications` | Consultar candidaturas |
-| GET | `/api/admin/stats` | Indicadores administrativos |
+Responsabilidade dos arquivos
+Arquivo	Responsabilidade
+docker-compose.yml	Configuração dos containers
+backend/Dockerfile	Construção da imagem PHP e Apache
+backend/database/schema.sql	Criação das tabelas
+backend/public/index.php	Processamento das requisições e API
+backend/public/.htaccess	Regras de encaminhamento do Apache
+frontend/index.html	Estrutura visual da aplicação
+frontend/style.css	Estilização
+frontend/app.js	Comunicação com a API e interações
+ERROS.md	Registro de problemas encontrados e respectivas soluções
+6. Banco de dados
 
-## Observações acadêmicas e limitações conhecidas
+O sistema utiliza MySQL 8.4.
 
-- O projeto é uma base funcional para demonstração local, não um serviço pronto para produção.
-- As fotos de portfólio e edição de perfis ainda não estão implementadas nesta primeira versão; o campo de foto está previsto no banco.
-- A aprovação administrativa está representada no banco (`modelos.aprovado`); a listagem pública exibe perfis aprovados. A tela de administração desta versão apresenta indicadores, não uma fila de moderação.
-- Antes de publicar na internet, configurar HTTPS, política de sessão/CSRF, validação adicional, limites de upload, troca dos segredos padrão e controles LGPD.
-- O Docker deve estar iniciado antes de executar `docker compose`.
+O banco padrão é:
 
-## Verificação rápida
+sql
+modelle
 
-Com os containers em execução, rode no terminal:
 
-```bash
-./scripts/smoke-test.sh
-```
+O banco possui cinco tabelas principais.
 
-No Windows, o script pode ser executado pelo Git Bash ou WSL. Também é possível abrir diretamente `http://localhost:8080/health` para conferir o estado da API.
+6.1 usuarios
+
+Armazena as informações de autenticação.
+
+Campo	Descrição
+id	Identificador
+nome	Nome do usuário
+email	E-mail único
+senha	Hash da senha
+tipo	modelo, marca ou admin
+criado_em	Data de criação
+6.2 modelos
+
+Armazena os dados profissionais dos modelos.
+
+Campo	Descrição
+id	Identificador
+usuario_id	Referência ao usuário
+cidade	Cidade
+idade	Idade
+altura	Altura
+bio	Descrição profissional
+experiencia	Nível de experiência
+categoria	Categoria profissional
+foto	Caminho da fotografia
+aprovado	Situação de aprovação
+criado_em	Data de cadastro
+6.3 marcas
+
+Armazena informações empresariais.
+
+Campo	Descrição
+id	Identificador
+usuario_id	Referência ao usuário
+empresa	Nome da empresa
+site	Site da empresa
+descricao	Descrição empresarial
+6.4 oportunidades
+
+Armazena oportunidades publicadas pelas marcas.
+
+Campo	Descrição
+id	Identificador
+marca_id	Marca responsável
+titulo	Título da oportunidade
+tipo	Tipo de trabalho
+descricao	Descrição
+cidade	Localização
+data_trabalho	Data prevista
+status	Aberta ou encerrada
+criado_em	Data de publicação
+6.5 candidaturas
+
+Relaciona modelos e oportunidades.
+
+Campo	Descrição
+id	Identificador
+oportunidade_id	Oportunidade
+modelo_id	Modelo interessado
+mensagem	Mensagem da candidatura
+status	Pendente, aceita ou recusada
+criado_em	Data da candidatura
+Relacionamentos
+text
+usuarios
+   |
+   | 1:1
+   |
+   +------ modelos
+   |
+   +------ marcas
+
+marcas
+   |
+   | 1:N
+   |
+   +------ oportunidades
+                 |
+                 | 1:N
+                 |
+                 +------ candidaturas
+                              |
+                              |
+                              +------ modelos
+
+
+As chaves estrangeiras utilizam ON DELETE CASCADE, permitindo que registros dependentes sejam removidos junto com seus registros principais.
+
+A tabela candidaturas possui uma restrição UNIQUE para impedir que o mesmo modelo se candidate duas vezes à mesma oportunidade.
+
+7. API REST
+
+A API é implementada em PHP no arquivo:
+
+text
+backend/public/index.php
+
+
+O frontend utiliza o endereço relativo:
+
+javascript
+const API = 'api';
+
+
+Portanto, as requisições são realizadas na mesma origem da aplicação.
+
+7.1 Rotas disponíveis
+Método	Endpoint	Descrição
+GET	/health	Verifica a aplicação
+POST	/api/register	Cadastra usuário
+POST	/api/login	Realiza login
+POST	/api/logout	Encerra sessão
+GET	/api/me	Consulta usuário autenticado
+GET	/api/models	Lista modelos
+GET	/api/models/mine	Consulta perfil próprio
+DELETE	/api/models/{id}	Remove perfil de modelo (admin)
+GET	/api/opportunities	Lista oportunidades abertas
+POST	/api/opportunities	Publica oportunidade
+POST	/api/opportunities/{id}/apply	Realiza candidatura
+GET	/api/applications	Consulta candidaturas
+GET	/api/admin/stats	Consulta indicadores administrativos
+7.2 Cadastro de modelo
+
+Requisição:
+
+http
+POST /api/register
+Content-Type: application/json
+
+
+Exemplo:
+
+json
+{
+  "nome": "Maria da Silva",
+  "email": "maria@example.com",
+  "senha": "SenhaSegura123",
+  "tipo": "modelo",
+  "cidade": "São Paulo",
+  "idade": 22,
+  "altura": 1.70,
+  "experiencia": "Iniciante",
+  "categoria": "Moda",
+  "bio": "Modelo profissional"
+}
+
+
+O backend:
+
+Valida os dados recebidos.
+Verifica a idade mínima.
+Verifica cidade e altura.
+Gera o hash da senha.
+Insere o usuário.
+Insere o perfil de modelo.
+Finaliza a transação.
+Cria a sessão do usuário.
+7.3 Cadastro de marca
+
+Exemplo:
+
+json
+{
+  "nome": "Responsável pela empresa",
+  "email": "contato@example.com",
+  "senha": "SenhaSegura123",
+  "tipo": "marca",
+  "empresa": "Empresa Exemplo",
+  "site": "https://example.com",
+  "descricao": "Empresa de moda"
+}
+
+7.4 Login
+http
+POST /api/login
+Content-Type: application/json
+
+
+Exemplo:
+
+json
+{
+  "email": "maria@example.com",
+  "senha": "SenhaSegura123"
+}
+
+
+A API consulta o usuário e verifica a senha com password_verify().
+
+Se os dados forem válidos, a sessão PHP é criada.
+
+7.5 Listagem de modelos
+http
+GET /api/models
+
+
+Filtros disponíveis:
+
+text
+/api/models?nome=Maria
+/api/models?cidade=São Paulo
+/api/models?categoria=Moda
+/api/models?experiencia=Iniciante
+/api/models?altura_min=1.60&altura_max=1.80
+
+
+Os filtros são combináveis.
+
+7.6 Publicação de oportunidade
+http
+POST /api/opportunities
+Content-Type: application/json
+
+
+Exemplo:
+
+json
+{
+  "titulo": "Campanha de moda",
+  "tipo": "Editorial",
+  "descricao": "Seleção de modelos para campanha.",
+  "cidade": "São Paulo",
+  "data_trabalho": "2027-01-20"
+}
+
+
+Apenas uma marca autenticada ou um administrador pode executar essa operação.
+
+7.7 Candidatura
+http
+POST /api/opportunities/1/apply
+Content-Type: application/json
+
+
+Exemplo:
+
+json
+{
+  "mensagem": "Tenho interesse nesta oportunidade."
+}
+
+
+O modelo precisa estar autenticado.
+
+A restrição UNIQUE do banco impede candidaturas duplicadas.
+
+7.8 Indicadores administrativos
+http
+GET /api/admin/stats
+
+
+Retorna:
+
+json
+{
+  "modelos": 10,
+  "marcas": 5,
+  "oportunidades": 8,
+  "candidaturas": 12
+}
+
+
+Os números acima são apenas ilustrativos.
+
+8. Validação e segurança
+
+O backend realiza validações antes de inserir dados no banco.
+
+Cadastro
+Nome com pelo menos três caracteres.
+E-mail em formato válido.
+Senha com pelo menos oito caracteres.
+Tipos de conta limitados a modelo e marca.
+Idade mínima de 16 anos para modelos.
+Altura entre 1,00 m e 2,30 m.
+Cidade obrigatória para modelos.
+Empresa obrigatória para marcas.
+Banco de dados
+
+O acesso utiliza PDO com prepared statements.
+
+Exemplo:
+
+php
+$s = $pdo->prepare(
+    'SELECT id, nome FROM usuarios WHERE email = ?'
+);
+
+$s->execute([$email]);
+
+
+Isso evita concatenar diretamente os dados recebidos nas instruções SQL.
+
+Senhas
+
+As senhas são armazenadas utilizando:
+
+php
+password_hash($senha, PASSWORD_DEFAULT);
+
+
+A verificação ocorre com:
+
+php
+password_verify($senha, $hash);
+
+Sessões
+
+O sistema utiliza sessões PHP para identificar o usuário autenticado e verificar seu tipo de conta.
+
+A função need() protege endpoints que exigem autenticação ou permissões específicas.
+
+Observações de segurança
+
+O projeto ainda precisa de melhorias antes de qualquer utilização em produção:
+
+Implementar proteção CSRF para operações autenticadas.
+Regenerar o identificador da sessão após o login.
+Configurar cookies Secure, HttpOnly e SameSite.
+Restringir CORS às origens realmente necessárias.
+Evitar exposição de e-mails em listagens públicas.
+Implementar limites de requisições.
+Implementar validação segura de uploads.
+Adicionar HTTPS.
+Criar política de backups.
+Revisar permissões administrativas.
+
+Privacidade: informações de perfil, e-mail e outros dados pessoais devem ser tratados conforme a LGPD. Utilize dados fictícios durante o desenvolvimento.
+
+9. Testes
+
+Não foi apresentada uma suíte automatizada no material disponibilizado. Portanto, esta documentação não considera que o projeto tenha testes automatizados implementados.
+
+9.1 Verificação dos containers
+bash
+docker compose ps
+
+
+Verifique se:
+
+O container db está saudável.
+O container app está em execução.
+As portas estão publicadas corretamente.
+9.2 Teste de saúde
+bash
+curl http://localhost:8080/health
+
+
+Resposta esperada:
+
+json
+{
+  "status": "ok",
+  "app": "MODÉLLE"
+}
+
+9.3 Teste de listagem
+bash
+curl http://localhost:8080/api/models
+
+9.4 Teste de cadastro
+
+Utilize o formulário de cadastro da aplicação e verifique se o usuário foi registrado.
+
+9.5 Teste de login
+
+Entre com uma conta cadastrada e verifique se o painel correspondente ao tipo de usuário aparece.
+
+9.6 Teste de oportunidades
+Entre como marca.
+Publique uma oportunidade.
+Entre como modelo.
+Verifique se a oportunidade aparece.
+Realize uma candidatura.
+Consulte as candidaturas.
+9.7 Teste de persistência
+Cadastre um usuário.
+Execute docker compose down.
+Inicie novamente com docker compose up -d.
+Verifique se o usuário continua cadastrado.
+
+O volume mysql_data deve preservar os dados.
+
+10. Solução de problemas
+Problema	Possível causa	Solução
+Página retorna 404	Apache está executando o index.php na raiz	Conferir DirectoryIndex e configuração do Apache
+Erro ao conectar ao banco	Container MySQL indisponível	Executar docker compose ps
+Erro de conexão PDO	Variáveis de ambiente incorretas	Conferir DB_HOST, DB_NAME, DB_USER e DB_PASSWORD
+Porta 8080 ocupada	Outro serviço utiliza a porta	Alterar APP_PORT
+Porta 3307 ocupada	Outro MySQL utiliza a porta	Alterar MYSQL_PORT
+Cadastro não funciona	Dados inválidos	Conferir campos obrigatórios
+E-mail já cadastrado	Restrição UNIQUE	Utilizar outro e-mail
+Login recusado	E-mail ou senha incorretos	Conferir credenciais
+Perfil não aparece	Perfil não aprovado ou filtros ativos	Conferir aprovado e parâmetros da busca
+Oportunidade não aparece	Status diferente de aberta	Conferir status no banco
+Alterações não aparecem	Container utiliza arquivos antigos	Executar docker compose up --build
+Upload não funciona	Permissões ou volume incorreto	Conferir pasta uploads
+Erro 500	Falha no PHP ou SQL	Consultar logs do container
+Diagnóstico de erros PHP
+bash
+docker compose logs --tail=100 app
+
+Diagnóstico do banco
+bash
+docker compose logs --tail=100 db
+
+Acesso ao MySQL
+bash
+docker compose exec db mysql -u modelle -p modelle
+
+11. Decisões de desenvolvimento
+PHP sem framework
+
+O PHP puro permite compreender diretamente:
+
+Requisições HTTP.
+Manipulação de JSON.
+Sessões.
+Conexões PDO.
+Consultas SQL.
+Validação de dados.
+JavaScript sem framework
+
+O frontend utiliza JavaScript nativo e a API Fetch.
+
+Isso demonstra como o navegador pode consumir uma API sem precisar de bibliotecas externas.
+
+Docker
+
+O Docker facilita a reprodução do ambiente de desenvolvimento e mantém o banco separado da aplicação.
+
+MySQL
+
+O banco relacional permite organizar usuários, modelos, marcas, oportunidades e candidaturas com chaves estrangeiras e restrições de integridade.
+
+12. Limitações conhecidas
+
+O projeto é uma aplicação didática e não deve ser considerado pronto para produção.
+
+Limitações identificadas:
+
+Não possui testes automatizados informados.
+Não possui recuperação de senha.
+Não possui verificação de e-mail.
+Não possui paginação da listagem de modelos.
+Não possui sistema completo de aprovação de perfis.
+Não possui gerenciamento completo de status de oportunidades.
+Não possui edição completa dos dados do perfil.
+Não possui edição ou remoção de oportunidades pela interface.
+Não possui sistema completo de edição de candidaturas.
+Não possui proteção CSRF demonstrada.
+Não possui HTTPS configurado no Docker apresentado.
+13. Considerações finais
+
+O MODÉLLE demonstra a construção de uma aplicação web com tecnologias fundamentais, sem dependência de frameworks.
+
+O projeto permite estudar:
+
+Estruturação de uma aplicação web.
+Comunicação entre frontend e backend.
+Criação de endpoints REST.
+Operações CRUD.
+Integração PHP e MySQL.
+Autenticação por sessão.
+Controle de acesso por tipo de usuário.
+Relacionamentos entre tabelas.
+Persistência de dados com Docker.
+Tratamento de erros e validação.
+
+A arquitetura pode ser ampliada futuramente com testes automatizados, separação das responsabilidades do backend, melhorias de segurança e novas funcionalidades para modelos e empresas.
+
+Projeto: MODÉLLE — Cadastro de Modelos
+
+Stack: HTML, CSS, JavaScript, PHP 8.3, Apache, MySQL 8.4 e Docker.
+
+Finalidade: estudo e desenvolvimento de uma plataforma de conexão entre modelos e marcas.
