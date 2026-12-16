@@ -1,5 +1,8 @@
 MODÉLLE — Plataforma de Cadastro de Modelos e Oportunidades
 
+Por: Thainá Silva Pereira
+Matrícula: 20251243021
+
 Plataforma web para conectar modelos e marcas, permitindo cadastro de perfis profissionais, divulgação de oportunidades e gerenciamento de candidaturas.
 
 O projeto foi desenvolvido com PHP, MySQL, HTML, CSS e JavaScript, utilizando Docker para facilitar a execução do ambiente.
