@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MODÉLLE — Agência Digital</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+  <header class="top">
+    <a class="brand" href="#inicio">MODÉLLE<span>●</span></a>
+    <nav>
+      <a href="#modelos">Modelos</a>
+      <a href="#oportunidades">Oportunidades</a>
+      <button id="loginNav" class="btn outline">Entrar</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div>
+        <p class="eyebrow">TALENTO • MODA • CONEXÕES</p>
+        <h1>Seu próximo trabalho<br><em>começa aqui.</em></h1>
+        <p class="lead">Uma plataforma para aproximar modelos, marcas e oportunidades do mercado da moda.</p>
+        <div class="actions">
+          <button class="btn" onclick="showAuth('register')">Quero me cadastrar</button>
+          <a class="textlink" href="#modelos">Explorar modelos ↗</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="art-card">
+          <div class="art-label">NEW FACES / 2026</div>
+          <div class="silhouette">M</div>
+          <div class="art-bottom">
+            <b>BE YOUR<br>OWN ICON.</b>
+            <span>MODÉLLE<br>AGENCY</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="modelos">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">PORTFÓLIO</p>
+          <h2>Encontre seu próximo talento</h2>
+        </div>
+        <button class="btn dark" onclick="showAuth('register','marca')">Cadastrar minha marca</button>
+      </div>
+      <div class="filters">
+        <input id="fNome" placeholder="Nome do modelo">
+        <input id="fCidade" placeholder="Cidade">
+        <select id="fCategoria">
+          <option value="">Todas as categorias</option>
+          <option>Moda</option>
+          <option>Comercial</option>
+          <option>Editorial</option>
+          <option>Fotografia</option>
+        </select>
+        <button class="btn" id="buscar">Buscar</button>
+        <button class="btn outline" id="limpar">Limpar</button>
+      </div>
+      <div id="modelGrid" class="grid">
+        <p class="muted">Carregando perfis...</p>
+      </div>
+      <p id="modelCount" class="muted small"></p>
+    </section>
+
+    <section class="section opportunities" id="oportunidades">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">CASTINGS ABERTOS</p>
+          <h2>Oportunidades em destaque</h2>
+        </div>
+        <button class="btn dark" onclick="showAuth('register','marca')">Publicar oportunidade</button>
+      </div>
+      <div id="opGrid" class="op-grid"></div>
+    </section>
+
+    <section class="cta">
+      <p class="eyebrow">FAÇA PARTE</p>
+      <h2>Talento merece<br>ser encontrado.</h2>
+      <button class="btn" onclick="showAuth('register')">Criar minha conta</button>
+    </section>
+  </main>
+
+  <footer>
+    <b>MODÉLLE</b>
+    <span>Plataforma acadêmica demonstrativa • 2026</span>
+    <span>Jeanny Ferreira de Andrade — 20241043011</span>
+  </footer>
+
+  <div id="authModal" class="modal hidden">
+    <div class="modal-box">
+      <button class="close" id="closeModal">×</button>
+      <div id="authContent"></div>
+    </div>
+  </div>
+
+  <div id="dashboard" class="modal hidden">
+    <div class="modal-box wide">
+      <button class="close" id="closeDash">×</button>
+      <div id="dashContent"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+
+</html>
